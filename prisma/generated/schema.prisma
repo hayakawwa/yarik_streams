@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_URI")
+}
+
+model User {
+  id String @id @default(uuid())
+
+  email    String @unique
+  password String
+
+  name        String @unique
+  displayName String @map("display_name")
+
+  avatar String?
+  bio    String?
+
+  role      String   @default("USER")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tokens Token[]
+
+  isVerified      Boolean @default(false) @map("is_verife")
+  isEmailVerified Boolean @default(false) @map("is_email_verife")
+  isTotpEnabled   Boolean @default(false) @map("is_totp_enabled")
+  totpSecret      String? @map("totp_secret")
+
+  isDeactivated Boolean   @default(false) @map("is_deactivated")
+  deactivatedAt DateTime? @map("deactivated_at")
+
+  // Photo     Photo[]
+  // Post Post[]
+
+  @@map("users")
+}
+
+model Token {
+  id String @id @default(uuid())
+
+  token String    @unique
+  type  TokenType
+
+  expiresIn DateTime @map("expires_in")
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String? @map("user_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+enum TokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+  DEACTIVATE_ACCOUNT
+
+  @@map("tokens_types")
+}
+
+// model Post {
+//   id         String   @id @default(uuid())
+//   title      String
+//   content    String // Markdown или HTML
+//   coverImage String?  @map("cover_image") // Обложка поста
+//   userId     String?  @map("user_id")
+//   user       User?    @relation(fields: [userId], references: [id])
+//   tags       Tag[]
+//   createdAt  DateTime @default(now()) @map("created_at")
+//
+//   @@map("posts")
+// }
+
+// model Tag {
+//   id    String @id @default(uuid())
+//   name  String @unique
+//   posts Post[]
+//
+//   @@map("tags")
+// }
+
+// model Photo {
+//   id          String   @id @default(uuid())
+//   title       String
+//   description String?
+//   imageUrl    String // Путь к файлу (или S3 URL)
+//   camera      String? // Камера (например, "Canon AE-1")
+//   film        Film?    @relation(fields: [filmId], references: [id])
+//   filmId      String?
+//   iso         Int? // ISO плёнки
+//   location    String? // Место съёмки
+//   isPublished Boolean  @default(true)
+//   userId      String?
+//   user        User?    @relation(fields: [userId], references: [id])
+//   createdAt   DateTime @default(now())
+//
+//   @@map("photos")
+// }
+//
+// model Film {
+//   id          String  @id @default(uuid())
+//   name        String // "Kodak Portra 400"
+//   description String? // Обзор плёнки
+//   type        String // "Цветная негативная", "Ч/Б"
+//   iso         Int // 100, 400, 800...
+//   examples    Photo[] // Фото, снятые на эту плёнку
+//   rating      Float? // Оценка мыльницы
+//
+//   @@map("films")
+// }
+//
